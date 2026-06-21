@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบรายงานสรุปผลการเยี่ยมบ้านนักเรียน - A4 Infographic</title>
+  <!-- Google Fonts: Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- APP HEADER (Hidden on print) -->
+  <header class="app-header no-print">
+    <div class="header-container">
+      <div class="app-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="logo-icon">
+          <path d="M11.47 3.82a.75.75 0 011.06 0l8.69 8.69a.75.75 0 11-1.06 1.06l-.22-.22v6.92a1.75 1.75 0 01-1.75 1.75h-2.5a.75.75 0 01-.75-.75v-4.25h-3v4.25a.75.75 0 01-.75.75h-2.5a1.75 1.75 0 01-1.75-1.75V13.35l-.22.22a.75.75 0 01-1.06-1.06l8.69-8.69z" />
+        </svg>
+        <div class="logo-text">
+          <span class="logo-title">เยี่ยมบ้านนักเรียน</span>
+          <span class="logo-subtitle">ระบบสรุปรายงานอัตโนมัติ</span>
+        </div>
+      </div>
+      <nav class="app-nav">
+        <button class="nav-tab active" id="tab-dashboard" onclick="app.switchView('dashboard')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          แดชบอร์ด
+        </button>
+        <button class="nav-tab" id="tab-form" onclick="app.switchView('form')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          เขียนรายงานใหม่
+        </button>
+      </nav>
+      <div class="user-profile">
+        <div class="user-role-badge">ครูที่ปรึกษา</div>
+        <div class="user-avatar">👨‍🏫</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="app-container">
+
+    <!-- 1. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="app-view dashboard-view active no-print">
+      <div class="dashboard-header-row">
+        <div>
+          <h1 class="view-title">รายการรายงานสรุปการเยี่ยมบ้าน</h1>
+          <p class="view-subtitle">จัดการและเรียกดูรายงานข้อมูลการเยี่ยมบ้านของนักเรียนรายห้อง</p>
+        </div>
+        <button class="btn btn-primary" onclick="app.createNewReport()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          สร้างรายงานใหม่
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="filter-semester">ภาคเรียน</label>
+          <select id="filter-semester" onchange="app.filterReports()">
+            <option value="">ทั้งหมด</option>
+            <option value="ภาคเรียนที่ 1">ภาคเรียนที่ 1</option>
+            <option value="ภาคเรียนที่ 2">ภาคเรียนที่ 2</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-year">ปีการศึกษา</label>
+          <select id="filter-year" onchange="app.filterReports()">
+            <option value="">ทั้งหมด</option>
+            <option value="ปีการศึกษา 2569">ปีการศึกษา 2569</option>
+            <option value="ปีการศึกษา 2568">ปีการศึกษา 2568</option>
+            <option value="ปีการศึกษา 2567">ปีการศึกษา 2567</option>
+          </select>
+        </div>
+        <div class="filter-group search-group">
+          <label for="search-input">ค้นหาห้องเรียน / ครูที่ปรึกษา</label>
+          <div class="search-input-wrapper">
+            <input type="text" id="search-input" placeholder="เช่น ม.5/5, นายกฤษฎ์ปัวร..." oninput="app.filterReports()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports List Grid -->
+      <div id="reports-grid" class="reports-grid">
+        <!-- Rendered dynamically in app.js -->
+        <div class="empty-state">
+          <div class="empty-icon">📁</div>
+          <h3>ยังไม่มีข้อมูลรายงาน</h3>
+          <p>เริ่มต้นสร้างรายงานฉบับแรกโดยคลิกที่ปุ่มสร้างรายงานใหม่</p>
+          <button class="btn btn-primary" onclick="app.createNewReport()">สร้างรายงานฉบับแรก</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FORM VIEW (WIZARD) -->
+    <section id="view-form" class="app-view form-view no-print" style="display: none;">
+      <div class="form-wizard-card">
+        
+        <!-- Step Progress Indicator -->
+        <div class="step-indicator">
+          <div class="step-item active" data-step="1" onclick="app.goToStep(1)">
+            <div class="step-circle">1</div>
+            <div class="step-label">ข้อมูลทั่วไป</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="2" onclick="app.goToStep(2)">
+            <div class="step-circle">2</div>
+            <div class="step-label">สถิติเยี่ยมบ้าน</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="3" onclick="app.goToStep(3)">
+            <div class="step-circle">3</div>
+            <div class="step-label">สถานะครอบครัว</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="4" onclick="app.goToStep(4)">
+            <div class="step-circle">4</div>
+            <div class="step-label">รายได้/เศรษฐกิจ</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="5" onclick="app.goToStep(5)">
+            <div class="step-circle">5</div>
+            <div class="step-label">ปัญหาที่พบ</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="6" onclick="app.goToStep(6)">
+            <div class="step-circle">6</div>
+            <div class="step-label">จุดเด่น/แนวทาง</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="7" onclick="app.goToStep(7)">
+            <div class="step-circle">7</div>
+            <div class="step-label">ภาพถ่าย/สรุป</div>
+          </div>
+        </div>
+
+        <form id="report-form" onsubmit="event.preventDefault();">
+          
+          <!-- STEP 1: General Info -->
+          <div class="form-step active" data-step="1">
+            <h2 class="step-title">ข้อมูลทั่วไปของรายงาน</h2>
+            <p class="step-description">กรอกข้อมูลเบื้องต้น โรงเรียน ภาคเรียน ครูผู้สอน และจำนวนนักเรียนทั้งหมด</p>
+            
+            <div class="form-row">
+              <div class="form-group col-12">
+                <label class="form-label" for="input-school-name">ชื่อโรงเรียน / หน่วยงาน <span class="required">*</span></label>
+                <input type="text" id="input-school-name" class="form-input readonly-input" required value="โรงเรียนพระโขนงพิทยาลัย" readonly>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-semester">ภาคเรียน <span class="required">*</span></label>
+                <select id="input-semester" class="form-select" required>
+                  <option value="ภาคเรียนที่ 1">ภาคเรียนที่ 1</option>
+                  <option value="ภาคเรียนที่ 2">ภาคเรียนที่ 2</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-academic-year">ปีการศึกษา <span class="required">*</span></label>
+                <select id="input-academic-year" class="form-select" required>
+                  <option value="ปีการศึกษา 2569">ปีการศึกษา 2569</option>
+                  <option value="ปีการศึกษา 2568">ปีการศึกษา 2568</option>
+                  <option value="ปีการศึกษา 2567">ปีการศึกษา 2567</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-class-level">ระดับชั้น / ห้อง <span class="required">*</span></label>
+                <input type="text" id="input-class-level" class="form-input" required placeholder="เช่น ชั้นมัธยมศึกษาปีที่ 5/5">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-total-students">จำนวนนักเรียนทั้งหมดในห้อง <span class="required">*</span></label>
+                <input type="number" id="input-total-students" class="form-input" required min="1" placeholder="เช่น 35">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-visit-period-start">ระยะเวลาเยี่ยมบ้านเริ่มต้น</label>
+                <input type="text" id="input-visit-period-start" class="form-input" placeholder="เช่น 15 พฤษภาคม">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-visit-period-end">ระยะเวลาเยี่ยมบ้านสิ้นสุด</label>
+                <input type="text" id="input-visit-period-end" class="form-input" placeholder="เช่น 10 มิถุนายน 2569">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-advisor-1">ครูที่ปรึกษาคนที่ 1 <span class="required">*</span></label>
+                <input type="text" id="input-advisor-1" class="form-input" required placeholder="ชื่อ-นามสกุล ครูที่ปรึกษาคนที่ 1">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-advisor-2">ครูที่ปรึกษาคนที่ 2 (ถ้ามี)</label>
+                <input type="text" id="input-advisor-2" class="form-input" placeholder="ชื่อ-นามสกุล ครูที่ปรึกษาคนที่ 2">
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Visit Stats -->
+          <div class="form-step" data-step="2">
+            <h2 class="step-title">สถิติการเยี่ยมบ้านนักเรียน</h2>
+            <p class="step-description">กรอกสถิติจำนวนนักเรียนที่ได้รับการเยี่ยมบ้านตามช่องทางต่างๆ ระบบจะคำนวณร้อยละให้อัตโนมัติ</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-visited-count">จำนวนนักเรียนที่ได้รับการเยี่ยมบ้านแล้ว <span class="required">*</span></label>
+                <input type="number" id="input-visited-count" class="form-input" required min="0">
+                <div class="calc-help">
+                  ร้อยละ: <span class="auto-calc" id="calc-visited-percent">0.00%</span> ของนักเรียนทั้งหมด
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label" for="input-online-count">เยี่ยมบ้านรูปแบบออนไลน์ (ครั้ง/คน) <span class="required">*</span></label>
+                <input type="number" id="input-online-count" class="form-input" required min="0">
+                <div class="calc-help">
+                  ร้อยละ: <span class="auto-calc" id="calc-online-percent">0.00%</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">เยี่ยมบ้านแบบ ณ ที่ตั้ง (ณ บ้านนักเรียน) <span class="info-badge">คำนวณออโต้</span></label>
+                <div class="static-value-field">
+                  <span id="display-inperson-count" class="bold-val">0</span> คน 
+                  (<span id="calc-inperson-percent">0.00%</span>)
+                </div>
+                <div class="input-desc-helper">คำนวณจาก: จำนวนเยี่ยมแล้ว ลบด้วย จำนวนเยี่ยมออนไลน์</div>
+              </div>
+            </div>
+
+            <div id="visit-validation-message" class="validation-msg"></div>
+          </div>
+
+          <!-- STEP 3: Family Status -->
+          <div class="form-step" data-step="3">
+            <h2 class="step-title">ข้อมูลสถานะครอบครัวของนักเรียน</h2>
+            <p class="step-description">ระบุจำนวนนักเรียนตามรูปแบบโครงสร้างครอบครัว (ผลรวมต้องเท่ากับจำนวนนักเรียนที่เยี่ยมบ้านแล้ว)</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-family-complete">1. บิดามารดาอยู่ร่วมกัน (ครบถ้วน)</label>
+                <input type="number" id="input-family-complete" class="form-input family-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-family-complete-percent">0%</span></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-family-separated">2. บิดามารดาแยกกันอยู่ (หย่าร้าง/แยกกัน)</label>
+                <input type="number" id="input-family-separated" class="form-input family-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-family-separated-percent">0%</span></div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-family-with-relatives">3. อาศัยอยู่กับญาติ (บิดามารดาไม่ได้อยู่ด้วย)</label>
+                <input type="number" id="input-family-with-relatives" class="form-input family-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-family-relatives-percent">0%</span></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-family-other">4. อื่นๆ (บิดา/มารดาเสียชีวิต/ไม่มีผู้ดูแล)</label>
+                <input type="number" id="input-family-other" class="form-input family-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-family-other-percent">0%</span></div>
+              </div>
+            </div>
+
+            <div class="validation-status-box">
+              <span class="status-label">ตรวจสอบผลรวมตัวเลข:</span>
+              <span id="family-sum-status" class="status-value invalid">
+                0 / <span class="target-students-placeholder">35</span> คน (ขาดอีก <span id="family-sum-diff">35</span> คน)
+              </span>
+            </div>
+            <div id="family-validation-message" class="validation-msg"></div>
+          </div>
+
+          <!-- STEP 4: Income Tiers -->
+          <div class="form-step" data-step="4">
+            <h2 class="step-title">สภาพเศรษฐกิจครัวเรือน (รายได้รวมต่อเดือน)</h2>
+            <p class="step-description">จำแนกจำนวนครอบครัวนักเรียนตามระดับรายได้ครัวเรือนเฉลี่ยต่อเดือน (ผลรวมต้องเท่ากับจำนวนนักเรียนที่เยี่ยมบ้านแล้ว)</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-income-tier1">ต่ำกว่า 10,000 บาท (จำนวนนักเรียน)</label>
+                <input type="number" id="input-income-tier1" class="form-input income-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-income-tier1-percent">0.00%</span></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-income-tier2">10,000 – 30,000 บาท (จำนวนนักเรียน)</label>
+                <input type="number" id="input-income-tier2" class="form-input income-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-income-tier2-percent">0.00%</span></div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-income-tier3">30,000 – 50,000 บาท (จำนวนนักเรียน)</label>
+                <input type="number" id="input-income-tier3" class="form-input income-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-income-tier3-percent">0.00%</span></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-income-tier4">มากกว่า 50,000 บาท (จำนวนนักเรียน)</label>
+                <input type="number" id="input-income-tier4" class="form-input income-count" min="0">
+                <div class="calc-help">ร้อยละ: <span class="auto-calc" id="calc-income-tier4-percent">0.00%</span></div>
+              </div>
+            </div>
+
+            <div class="validation-status-box">
+              <span class="status-label">ตรวจสอบผลรวมตัวเลข:</span>
+              <span id="income-sum-status" class="status-value invalid">
+                0 / <span class="target-students-placeholder">35</span> คน (ขาดอีก <span id="income-sum-diff">35</span> คน)
+              </span>
+            </div>
+            <div id="income-validation-message" class="validation-msg"></div>
+          </div>
+
+          <!-- STEP 5: Top 5 Issues -->
+          <div class="form-step" data-step="5">
+            <h2 class="step-title">ประเด็นปัญหาที่พบมากที่สุด (5 อันดับแรก)</h2>
+            <p class="step-description">กรอกปัญหาหรืออุปสรรคที่พบจากการออกเยี่ยมบ้าน เรียงลำดับจากปัญหาที่พบมากที่สุด</p>
+
+            <div class="issue-input-list">
+              <div class="issue-input-item">
+                <div class="issue-rank rank-1">1</div>
+                <div class="issue-fields">
+                  <input type="text" id="input-issue-1-label" class="form-input" placeholder="ระบุประเด็น เช่น ปัญหาด้านการเรียน">
+                  <div class="issue-count-input">
+                    <input type="number" id="input-issue-1-count" class="form-input text-center" min="0" placeholder="จำนวนคน">
+                    <span>คน</span>
+                  </div>
+                </div>
+              </div>
+              <div class="issue-input-item">
+                <div class="issue-rank rank-2">2</div>
+                <div class="issue-fields">
+                  <input type="text" id="input-issue-2-label" class="form-input" placeholder="ระบุประเด็น เช่น ปัญหาด้านเศรษฐกิจ/ทุนการศึกษา">
+                  <div class="issue-count-input">
+                    <input type="number" id="input-issue-2-count" class="form-input text-center" min="0" placeholder="จำนวนคน">
+                    <span>คน</span>
+                  </div>
+                </div>
+              </div>
+              <div class="issue-input-item">
+                <div class="issue-rank rank-3">3</div>
+                <div class="issue-fields">
+                  <input type="text" id="input-issue-3-label" class="form-input" placeholder="ระบุประเด็น เช่น ปัญหาสุขภาพจิต/อารมณ์">
+                  <div class="issue-count-input">
+                    <input type="number" id="input-issue-3-count" class="form-input text-center" min="0" placeholder="จำนวนคน">
+                    <span>คน</span>
+                  </div>
+                </div>
+              </div>
+              <div class="issue-input-item">
+                <div class="issue-rank rank-4">4</div>
+                <div class="issue-fields">
+                  <input type="text" id="input-issue-4-label" class="form-input" placeholder="ระบุประเด็น เช่น ปัญหาด้านสัมพันธภาพในครอบครัว">
+                  <div class="issue-count-input">
+                    <input type="number" id="input-issue-4-count" class="form-input text-center" min="0" placeholder="จำนวนคน">
+                    <span>คน</span>
+                  </div>
+                </div>
+              </div>
+              <div class="issue-input-item">
+                <div class="issue-rank rank-5">5</div>
+                <div class="issue-fields">
+                  <input type="text" id="input-issue-5-label" class="form-input" placeholder="ระบุประเด็น เช่น ปัญหาการเดินทางมาโรงเรียน">
+                  <div class="issue-count-input">
+                    <input type="number" id="input-issue-5-count" class="form-input text-center" min="0" placeholder="จำนวนคน">
+                    <span>คน</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 6: Findings & Action Plans -->
+          <div class="form-step" data-step="6">
+            <h2 class="step-title">จุดเด่นที่พบ และ แนวทางการช่วยเหลือแก้ไข</h2>
+            <p class="step-description">กรอกข้อมูลเชิงบวก (จุดเด่น) และข้อคิดเห็นรวมถึงแนวทางปฏิบัติตามระบบการดูแลช่วยเหลือนักเรียน</p>
+
+            <div class="list-section">
+              <div class="list-section-header">
+                <h3 class="list-title">👍 จุดเด่นที่พบจากการเยี่ยมบ้าน (เช่น ด้านบวก/ความร่วมมือ)</h3>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="app.addDynamicItem('findings-list-inputs')">+ เพิ่มจุดเด่น</button>
+              </div>
+              <div id="findings-list-inputs" class="dynamic-inputs-container">
+                <!-- Inputs added dynamically -->
+              </div>
+            </div>
+
+            <div class="list-section">
+              <div class="list-section-header">
+                <h3 class="list-title">📋 แนวทางช่วยเหลือหรือพัฒนาของโรงเรียน (Action Plans)</h3>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="app.addDynamicItem('actionplans-list-inputs')">+ เพิ่มแนวทาง</button>
+              </div>
+              <div id="actionplans-list-inputs" class="dynamic-inputs-container">
+                <!-- Inputs added dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 7: Photos & Summary -->
+          <div class="form-step" data-step="7">
+            <h2 class="step-title">ภาพถ่ายกิจกรรมเยี่ยมบ้าน สรุปภาพรวม และลายเซ็น</h2>
+            <p class="step-description">ขั้นตอนสุดท้าย: อัปโหลดรูปภาพ 6 รูป เขียนคำอภิปรายสรุปภาพรวม และใส่ชื่อสำหรับลงนามท้ายเล่ม</p>
+
+            <div class="form-group">
+              <label class="form-label">รูปภาพกิจกรรมเยี่ยมบ้าน (อัปโหลดสูงสุด 6 รูป) <span class="required">*</span></label>
+              <p class="input-helper-text">คลิกที่กรอบเพื่อเลือกรูปภาพ หรือ ลากไฟล์รูปมาวาง</p>
+              <div class="photo-upload-grid">
+                <!-- 6 photo slots -->
+                <div class="photo-slot" data-index="0">
+                  <input type="file" class="photo-file-input" accept="image/*" onchange="app.triggerPhotoUpload(this, 0)">
+                  <div class="photo-preview-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="camera-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <span>รูปภาพ 1</span>
+                  </div>
+                  <img src="" class="photo-preview-img" style="display:none;" />
+                  <button type="button" class="delete-photo-btn" onclick="app.removePhoto(0)">×</button>
+                </div>
+                <div class="photo-slot" data-index="1">
+                  <input type="file" class="photo-file-input" accept="image/*" onchange="app.triggerPhotoUpload(this, 1)">
+                  <div class="photo-preview-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="camera-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <span>รูปภาพ 2</span>
+                  </div>
+                  <img src="" class="photo-preview-img" style="display:none;" />
+                  <button type="button" class="delete-photo-btn" onclick="app.removePhoto(1)">×</button>
+                </div>
+                <div class="photo-slot" data-index="2">
+                  <input type="file" class="photo-file-input" accept="image/*" onchange="app.triggerPhotoUpload(this, 2)">
+                  <div class="photo-preview-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="camera-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <span>รูปภาพ 3</span>
+                  </div>
+                  <img src="" class="photo-preview-img" style="display:none;" />
+                  <button type="button" class="delete-photo-btn" onclick="app.removePhoto(2)">×</button>
+                </div>
+                <div class="photo-slot" data-index="3">
+                  <input type="file" class="photo-file-input" accept="image/*" onchange="app.triggerPhotoUpload(this, 3)">
+                  <div class="photo-preview-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="camera-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <span>รูปภาพ 4</span>
+                  </div>
+                  <img src="" class="photo-preview-img" style="display:none;" />
+                  <button type="button" class="delete-photo-btn" onclick="app.removePhoto(3)">×</button>
+                </div>
+                <div class="photo-slot" data-index="4">
+                  <input type="file" class="photo-file-input" accept="image/*" onchange="app.triggerPhotoUpload(this, 4)">
+                  <div class="photo-preview-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="camera-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <span>รูปภาพ 5</span>
+                  </div>
+                  <img src="" class="photo-preview-img" style="display:none;" />
+                  <button type="button" class="delete-photo-btn" onclick="app.removePhoto(4)">×</button>
+                </div>
+                <div class="photo-slot" data-index="5">
+                  <input type="file" class="photo-file-input" accept="image/*" onchange="app.triggerPhotoUpload(this, 5)">
+                  <div class="photo-preview-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="camera-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <span>รูปภาพ 6</span>
+                  </div>
+                  <img src="" class="photo-preview-img" style="display:none;" />
+                  <button type="button" class="delete-photo-btn" onclick="app.removePhoto(5)">×</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-summary-text">สรุปภาพรวมและอภิปรายผลการเยี่ยมบ้าน <span class="required">*</span></label>
+              <textarea id="input-summary-text" class="form-textarea" rows="4" placeholder="เขียนสรุปวิเคราะห์ข้อมูลการเยี่ยมบ้านของนักเรียนในห้องเพื่อแสดงในส่วนท้ายของเล่มรายงาน..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="input-sign-supervisor-name">ชื่อ-นามสกุล ผู้ตรวจ/หัวหน้าระดับชั้น <span class="required">*</span></label>
+                <input type="text" id="input-sign-supervisor-name" class="form-input" required placeholder="เช่น นางสาวอรุณี ศรีสุข">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-sign-supervisor-title">ตำแหน่ง/บทบาทผู้ลงนามที่ 3 <span class="required">*</span></label>
+                <input type="text" id="input-sign-supervisor-title" class="form-input" required placeholder="เช่น หัวหน้าระดับชั้น ม.5">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-quotation">ข้อความคติพจน์ / คำคมการศึกษา (แสดงด้านมุมล่างขวา)</label>
+              <input type="text" id="input-quotation" class="form-input" placeholder="เช่น &quot;ดูแลด้วยใจ ห่วงใยใกล้ชิด พัฒนาเด็กทุกชีวิต...&quot;">
+            </div>
+          </div>
+
+          <!-- Wizard Nav Controls -->
+          <div class="step-controls">
+            <button type="button" class="btn btn-secondary" id="btn-prev" onclick="app.prevStep()">ย้อนกลับ</button>
+            <button type="button" class="btn btn-primary" id="btn-next" onclick="app.nextStep()">ถัดไป</button>
+            <button type="button" class="btn btn-success" id="btn-save" style="display:none;" onclick="app.saveReport()">💾 บันทึก & สร้างรายงาน</button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. A4 REPORT VIEW -->
+    <section id="view-report" class="app-view report-view" style="display: none;">
+      
+      <!-- Toolbar (Hidden on print) -->
+      <div class="report-toolbar no-print">
+        <div class="toolbar-left">
+          <button class="btn btn-secondary" onclick="app.switchView('dashboard')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            กลับหน้าหลัก
+          </button>
+          <span class="toolbar-status">🔎 ตัวอย่างรายงานขนาด A4</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-info" onclick="app.editCurrentReport()">
+            ✏️ แก้ไขข้อมูล
+          </button>
+          <button class="btn btn-secondary" onclick="app.shareReport()">
+            🔗 คัดลอกลิงก์แชร์
+          </button>
+          <button class="btn btn-success" onclick="app.exportPDF()">
+            📄 บันทึกเป็น PDF (jsPDF)
+          </button>
+          <button class="btn btn-primary" onclick="app.printReport()">
+            🖨️ สั่งพิมพ์รายงาน (พิมพ์/PDF บราวเซอร์)
+          </button>
+        </div>
+      </div>
+
+      <!-- A4 Page Container (Crucial for styling) -->
+      <div class="a4-page-wrapper">
+        <div id="a4-report-content" class="a4-page">
+          <!-- Rendered dynamically in app.js -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <!-- APPLICATION LOGIC -->
+  <script src="app.js"></script>
+</body>
+</html>
